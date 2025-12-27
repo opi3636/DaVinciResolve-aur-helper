@@ -4,38 +4,46 @@
 #include <unistd.h>
 #include <curl/curl.h>
 #include <fstream>
+
 #include "main.hpp"
 
-
-// TODO: Create a PKGBUILD for this. dont publish on AUR
 int main(const int argc, char *argv[]) {
     if (getuid() == 0) {
         std::println("Error: This program cannot be run as root/with sudo! \n{}", helpMsg);
         std::exit(EXIT_ROOT_ERROR);
     }
     validateArgument(argc, argv);
+
     setupTmpEnvironment();
+
     createDummyInstallFile();
+
     downloadFile("https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=davinci-resolve", "PKGBUILD");
     downloadFile("https://aur.archlinux.org/cgit/aur.git/plain/davinci-control-panels-setup.sh?h=davinci-resolve",
                  "davinci-control-panels-setup.sh");
+
     runMakepkg();
     cleanup();
 }
 
 void validateArgument(const int argc, char* argv[]) {
-
     if (argc != 2) {
         std::println("Error: Wrong number of arguments! \n{}", helpMsg);
         std::exit(EXIT_ARGUMENT_ERROR);
     }
 
     const std::string argument = argv[1];
-    filePath = std::filesystem::path(argument);
 
     if (argument == "-h" || argument == "--help") {
         std::println(helpMsg);
         std::exit(EXIT_SUCCESS);
+    }
+
+    filePath = std::filesystem::path(argument);
+
+if (!exists(filePath)) {
+        std::println("Error: File doesnt exist. \n{}", helpMsg);
+        std::exit(EXIT_FILE_ERROR);
     }
 
     if (!isFileValid(filePath.filename().string())) {
@@ -43,18 +51,21 @@ void validateArgument(const int argc, char* argv[]) {
         std::exit(EXIT_FILE_ERROR);
     }
 
-    if (!exists(filePath)) {
-        std::println("Error: File doesnt exist. \n{}", helpMsg);
-        std::exit(EXIT_FILE_ERROR);
-    }
+    
 }
 
 bool isFileValid(const std::string& fileName) {
     const std::regex pattern(R"(DaVinci_Resolve_\d{2}\.\d_Linux\.zip)");
-    return std::regex_match(fileName, pattern);
+    const std::regex pattern2(R"(DaVinci_Resolve_\d{2}\.\d.\d_Linux\.zip)");
+    if (std::regex_match(fileName, pattern2) | std::regex_match(fileName, pattern)) {
+        return true;
+    }
+
+    return false;
 }
 
 void setupTmpEnvironment() {
+    tmpDir = std::string(getenv("HOME")) + "/.dr-aur"; 
     std::println("Setting up temporary environment...");
     std::filesystem::create_directory(tmpDir);
     std::println("Copying {} to temporary directory {}", filePath.string(), tmpDir);

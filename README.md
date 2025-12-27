@@ -1,6 +1,6 @@
 # DaVinci Resolve AUR Helper
 
-A simple C++ helper tool to automate building the `davinci-resolve` AUR package with your downloaded zip file.
+A simple C++ helper tool to automate the `davinci-resolve` AUR goofy PKGBUILD 
 
 ## Usage
 

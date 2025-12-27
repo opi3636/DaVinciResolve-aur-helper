@@ -13,8 +13,11 @@ constexpr std::string_view helpMsg=
     "\nDaVinci Resolve download link: https://www.blackmagicdesign.com/support/family/davinci-resolve-and-fusion"
     "\n\nPro Tip: You do not need to provide your real information. You can just mash your keyboard and it should work.\n";
 
+
+
 inline std::filesystem::path filePath;
-const std::string tmpDir = std::string(getenv("HOME")) + "/.dr-aur";
+std::string tmpDir;
+
 
 void validateArgument(int argc, char* argv[]);
 bool isFileValid(const std::string& fileName);
